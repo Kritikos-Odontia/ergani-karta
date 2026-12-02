@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: EUPL-1.2
 # Red main → one issue (handovers/BRIEF-red-main-issue-2026-12-02.md). A watched workflow that FAILS on the default branch
 # (a push, the schedule or a run by hand) opens ONE issue «Main is red: <workflow>» labelled `red-main`, or comments on the
 # open one. The issue keeps the list of jobs still failing; a green run closes it only once every one of them has passed

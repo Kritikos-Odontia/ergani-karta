@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: EUPL-1.2
 # ai-review (PLAN-github-native F1): the review worker started by GitHub on a pull request event, instead of the
 # pr-review timer's every-minute look. Same review, same `review` check (posted by our App, which the ruleset pins), same
 # five-dangers rule, same model swap (Codex reads Claude-built work, Claude reads Codex-built) — it runs
