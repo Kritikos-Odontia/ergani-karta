@@ -1,0 +1,32 @@
+# ai-review (PLAN-github-native F1): the review worker started by GitHub on a pull request event, instead of the
+# pr-review timer's every-minute look. Same review, same `review` check (posted by our App, which the ruleset pins), same
+# five-dangers rule, same model swap (Codex reads Claude-built work, Claude reads Codex-built) — it runs
+# scripts/review/pr_review.py --event on org (via /usr/local/sbin/ai-review-event, as the estate account), where the Claude and Codex subscription logins live (no API keys).
+#
+# Switched on for atlas 2/12 (Desk 12:35): this file = .github/workflows/ai-review.yml (a test keeps them equal); for another
+# repository: copy it there, add the repository to runner group ai-review, mark its row "by": "action" in pr-review-repos.json.
+#
+# Safety: pull_request_target, so GitHub always runs main's copy of this file (a pull request cannot change what runs on
+# our runner); nothing from the pull request is checked out or executed here; the job's own GitHub token has no rights
+# (permissions: {}); a pull request from a fork never reaches the runner; values reach the shell as environment, never
+# pasted into the script.
+name: ai-review
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, auto_merge_enabled, edited]
+permissions: {}
+concurrency:
+  group: ai-review-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  ai-review:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: [self-hosted, org-review]
+    timeout-minutes: 360          # lock wait (at most 2 h) + up to two review tries
+    steps:
+      - name: one review by a model other than the builder's (pr_review.py --event, main's copy on org)
+        env:
+          PR_SLUG: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # the runner's own account holds no estate access: it asks for the review through the one fixed program
+        run: exec sudo -n -u emmanouil /usr/local/sbin/ai-review-event "$PR_SLUG#$PR_NUMBER"
