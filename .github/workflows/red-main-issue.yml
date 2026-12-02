@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: EUPL-1.2
+# Red main → one issue (handovers/BRIEF-red-main-issue-2026-12-02.md). A watched workflow that FAILS on the default branch
+# (a push, the schedule or a run by hand) opens ONE issue «Main is red: <workflow>» labelled `red-main`, or comments on the
+# open one. The issue keeps the list of jobs still failing; a green run closes it only once every one of them has passed
+# again (a push run that skips the nightly battery does not close a nightly red). A late notice is ignored when a newer
+# finished run of the same kind (push / schedule / by hand) is already there. Pull requests, the merge queue and any other
+# branch are not counted (the job's `if`, before the queue). estate-board sync puts the issues on the board «Estate».
+# The same file lives in Kritikos-Odontia/odontia and odontia-telephony-edge; only `workflows:` differs. Test:
+# scripts/red-main/test_red_main_issue.py. Only the repository's own GITHUB_TOKEN (issues: write, actions: read); no
+# checkout, no secret, no repository code runs; the issue carries the workflow name, commit, failed job names and run link.
+name: red-main issue
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] — no checkout, no artifact; only run metadata of our own repository
+    workflows: [ci]
+    types: [completed]
+permissions: {}
+jobs:
+  issue:
+    if: >-
+      github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event.workflow_run.event) &&
+      contains(fromJSON('["success","failure","timed_out","startup_failure"]'), github.event.workflow_run.conclusion)
+    # the queue sits after the filter: a pull request's notice never takes the place of a waiting main notice
+    concurrency:
+      group: red-main-${{ github.event.workflow_run.workflow_id }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WORKFLOW: ${{ github.event.workflow_run.name }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: open, comment on or close this workflow's red-main issue
+        shell: python3 -I {0}
+        run: |
+          import json, os, re, subprocess, sys
+          E = os.environ
+          repo, run_id, event, sha = E['GH_REPO'], int(E['RUN_ID']), E['EVENT'], E['SHA']
+          title, red = f'Main is red: {E["WORKFLOW"]}', E['CONCLUSION'] != 'success'
+          MARK = re.compile(r'^Waiting for a green run of: .*$', re.M)
+          JOBS = re.compile(r'<!-- red-main-jobs: (\[.*?\]) -->')
+
+          def gh(*words):
+              run = subprocess.run(['gh', *words], capture_output=True, text=True)
+              if run.returncode:
+                  sys.exit(f'gh {" ".join(words[:2])} failed: {run.stderr.strip()[-300:]}')
+              return run.stdout
+
+          # LATER 1: a newer finished run of the same kind on this branch decides; this late notice changes nothing
+          runs = json.loads(gh('api', f'repos/{repo}/actions/workflows/{E["WORKFLOW_ID"]}/runs?branch={E["BRANCH"]}'
+                               f'&event={event}&status=completed&per_page=20'))['workflow_runs']
+          if any(r['id'] > run_id and r['conclusion'] in ('success', 'failure', 'timed_out', 'startup_failure')
+                 for r in runs):
+              print(f'a newer {event} run of {E["WORKFLOW"]} has finished; this notice is stale')
+              sys.exit(0)
+          jobs = json.loads(gh('api', f'repos/{repo}/actions/runs/{run_id}/jobs?per_page=100'))['jobs']
+          passed = {j['name'] for j in jobs if j['conclusion'] == 'success'}
+          failed = {j['name'] for j in jobs if j['conclusion'] in ('failure', 'timed_out')}
+          issues = json.loads(gh('issue', 'list', '--state', 'open', '--label', 'red-main', '--limit', '100',
+                                 '--json', 'number,title,body'))
+          issue = next((i for i in issues if i['title'] == title), None)
+          body = (issue or {}).get('body') or ''
+          kept = JOBS.search(body)
+          # LATER 2: the jobs still failing; «*» = not known (no job failed by name), any green run clears it
+          still = set(json.loads(kept.group(1))) if kept else ({'*'} if issue else set())
+          if red:
+              still = (still - passed) | (failed or {'*'})
+          else:
+              still = still - passed - {'*'}
+          names = sorted(still)
+          status = (f'Waiting for a green run of: {", ".join(names)} '
+                    f'<!-- red-main-jobs: {json.dumps(names, ensure_ascii=False)} -->')
+          commit = f'[{sha[:12]}](https://github.com/{repo}/commit/{sha})'
+          line = (f'«{E["WORKFLOW"]}» {E["CONCLUSION"]} on commit {commit} ({event}). '
+                  f'Failed jobs: {", ".join(sorted(failed)) or "none listed"}. Run: {E["RUN_URL"]}')
+          if issue is None:
+              if red:
+                  gh('label', 'create', 'red-main', '--color', 'B60205', '--force', '--description',
+                     'A workflow failed on the default branch (red-main issue workflow)')
+                  gh('issue', 'create', '--title', title, '--label', 'red-main', '--body',
+                     f'{line}\n\n{status}\n\nThis issue closes itself when every job above has passed again on the '
+                     'default branch; failures until then are added below.')
+              print('red; issue opened' if red else 'green; nothing open')
+          elif not red and not still:
+              gh('issue', 'close', str(issue['number']), '--comment',
+                 f'Green again: «{E["WORKFLOW"]}» passed on commit {commit} ({event}). {E["RUN_URL"]}')
+              print(f'green; closed #{issue["number"]}')
+          else:
+              new_body = MARK.sub(lambda _: status, body) if MARK.search(body) else f'{body}\n\n{status}'
+              if new_body != body:
+                  gh('issue', 'edit', str(issue['number']), '--body', new_body)
+              if red:
+                  gh('issue', 'comment', str(issue['number']), '--body', f'Still red: {line}')
+              print(f'{"red" if red else "green"}; #{issue["number"]} waits for: {", ".join(names)}')

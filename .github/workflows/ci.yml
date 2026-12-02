@@ -47,3 +47,28 @@ jobs:
 
       - name: tests
         run: npm test
+
+  # estate-standard (2/12): the one required check. Green only when the jobs above that ran passed, plus the estate
+  # checker (credential shapes; every file parses). It runs none of the repository's code itself.
+  ci:
+    if: ${{ always() }}
+    needs: [check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: estate checker (credential shapes; every file parses)
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y -qq python3-yaml >/dev/null || echo 'PyYAML missing: YAML is named as not checked'
+          python3 .github/estate-ci.py
+      - name: the jobs above that ran passed
+        env:
+          LEGS: ${{ toJSON(needs) }}
+        shell: python3 {0}
+        run: |
+          import json, os, sys
+          legs = {name: leg['result'] for name, leg in json.loads(os.environ['LEGS']).items()}
+          print('jobs:', ', '.join(f'{k}={v}' for k, v in sorted(legs.items())))
+          sys.exit(1 if any(v in ('failure', 'cancelled') for v in legs.values()) else 0)
