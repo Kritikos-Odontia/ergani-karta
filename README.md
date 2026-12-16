@@ -5,6 +5,7 @@
 **[Ελληνικά](#ελληνικά) · [English](#english)**
 
 Οδηγός / Guide: **[Ελληνικά](docs/guide/el/index.md) · [English](docs/guide/en/index.md)**.
+Ο ίδιος οδηγός στο odontia.ai / The same guide on odontia.ai: **[Ελληνικά](https://odontia.ai/el/ergani/) · [English](https://odontia.ai/en/ergani/)**.
 Δωρεάν, χωρίς υποστήριξη και χωρίς εγγύηση· κάθε ιατρείο ευθύνεται για τις δικές του δηλώσεις στην ΕΡΓΑΝΗ.
 Free, without support and without warranty; each practice is responsible for its own ΕΡΓΑΝΗ filings.
 
