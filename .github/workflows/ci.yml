@@ -48,6 +48,9 @@ jobs:
       - name: tests
         run: npm test
 
+      - name: mac release signing script tests
+        run: bash packaging/mac/test-sign-mac-release.sh
+
   # estate-standard (2/12): the one required check. Green only when the jobs above that ran passed, plus the estate
   # checker (credential shapes; every file parses). It runs none of the repository's code itself.
   ci:
