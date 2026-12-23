@@ -16,8 +16,9 @@ Anything else is refused and the reason is shown on the owner's «Ενημερώ
 key the program does not hold. To change keys: add the new public key to `UPDATE_KEYS` in a release signed with the old
 one; sign with the new one from the next release on.
 
-**The `release` environment** (Settings → Environments, kept by the maintainers): deployments only from tags `v*`, a
-maintainer as required reviewer, and `UPDATE_SIGNING_KEY` as its secret — not as a repository secret. A run of the
+**The `release` environment** (Settings → Environments, kept by the maintainers): deployments only from tags `v*`, and
+`UPDATE_SIGNING_KEY` as its secret — not as a repository secret. It has no required reviewer (since 23/12/2026): the
+owner's yes comes before the release is published, and publishing it starts the signing. A run of the
 workflow by hand builds the installers and keeps them with the run, **unsigned**: it never reaches the key, and no
 installed copy would take its files as an update.
 
@@ -63,11 +64,11 @@ When the project applies, this is its code-signing policy, to publish on the pro
 > **Code signing policy.** Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 > [SignPath Foundation](https://signpath.org). Windows releases are built and signed only by the project's release
 > workflow on GitHub-hosted runners, from a tagged commit of this repository; nothing built elsewhere is signed.
-> Committers and reviewers: the repository's maintainers (listed on the repository); every release is approved by a
-> maintainer. **Privacy:** this program sends nothing to anyone except, once a day, one request to GitHub's public
-> releases API asking for the newest release of this repository (no identifier, version or data is sent); the practice
-> can switch automatic updates off. The ΕΡΓΑΝΗ filings it makes are the employer's own, to the Ministry of Labour,
-> with the employer's own restricted login.
+> Committers and reviewers: the repository's maintainers (listed on the repository); every release is made by a
+> maintainer after the project owner's yes. **Privacy:** this program sends nothing to anyone except, once a day, one
+> request to GitHub's public releases API asking for the newest release of this repository (no identifier, version or
+> data is sent); the practice can switch automatic updates off. The ΕΡΓΑΝΗ filings it makes are the employer's own, to
+> the Ministry of Labour, with the employer's own restricted login.
 
 The workflow then gains a signing step for `KartaErgasias.exe` and the installer; nothing changes for those already
 installed.
