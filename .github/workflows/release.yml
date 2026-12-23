@@ -4,12 +4,14 @@
 #   build     the tests; the program (scripts/build.ts); Node.js for four systems, each checked against
 #             packaging/node.json; the update files (the app, each runtime gzipped)
 #   windows   KartaErgasias.exe (csc, packaging/windows/Starter.cs) and the Inno Setup installer
-#   mac       «Κάρτα Εργασίας.app», ad-hoc signed, zipped — for Apple silicon and for Intel
+#   mac       «Κάρτα Εργασίας.app», zipped — for Apple silicon and for Intel. By hand: built here, ad-hoc signed. A
+#             published release: the two files the maintainers signed and Apple checked, already on the release
+#             (docs/SIGNING.md, «A release, step by step»); anything else there is refused
 #   linux     a .deb and a .tar.gz
 #   publish   (a published release only) manifest.json, SHA256SUMS and its signature — the ONE secret,
 #             UPDATE_SIGNING_KEY, in the `release` environment, reaches only that step — then the files go onto the release
 #   keep      (by hand only) the installers kept as the run's artifact, unsigned
-# ⛔ No paid code signing (no Apple or Windows certificate). Actions are pinned to commits. Nothing here reaches ΕΡΓΑΝΗ:
+# ⛔ No Apple key here: the Mac app is signed outside GitHub. No Windows certificate. Actions are pinned to commits. Nothing here reaches ΕΡΓΑΝΗ:
 # the tests run against the local fake, behind the fence of test/setup.ts.
 
 name: release
@@ -165,7 +167,24 @@ jobs:
           name: desktop
           path: dist
 
-      - name: the app, for Apple silicon and for Intel
+      - name: a published release — the signed apps, as Apple checked them
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          for arch in arm64 x64; do
+            zip="karta-ergasias-$VERSION-mac-$arch.zip"
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip" --dir dist/out
+            ditto -x -k "dist/out/$zip" "dist/check-$arch"
+            app="dist/check-$arch/Κάρτα Εργασίας.app"
+            packaging/mac/check-signed.sh "$app"
+            cmp dist/desktop/app/app.mjs "$app/Contents/Resources/app/app.mjs"
+          done
+
+      - name: by hand — the app, for Apple silicon and for Intel
+        if: github.event_name != 'release'
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |

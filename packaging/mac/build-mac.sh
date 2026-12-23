@@ -3,8 +3,8 @@
 # THE MAC APP — «Κάρτα Εργασίας.app», zipped, for one processor (arm64 or x64):
 #   Contents/MacOS/karta       packaging/mac/stub.c, compiled here (both processors in one file)
 #   Contents/Resources/        node (Node.js's own binary, signed by the Node.js project), launcher.mjs, app/, licenses/
-# Signed AD HOC only (no paid Apple certificate — his ruling): the first open needs System Settings → Privacy &
-# Security → «Open Anyway», once (docs/INSTALL-DESKTOP.md). Node.js keeps its own signature: it is not re-signed.
+# Signed AD HOC here; a release's app is then signed with the project's Apple certificate by sign-mac-release.sh
+# (docs/SIGNING.md). Node.js keeps its own signature: it is not re-signed.
 #   build-mac.sh <built desktop folder> <node binary> <node LICENSE> <arm64|x64> <version> <out folder>
 set -euo pipefail
 desktop=$1 node=$2 node_license=$3 arch=$4 version=$5 out=$6

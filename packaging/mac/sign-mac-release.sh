@@ -36,7 +36,8 @@ case "$zip_path" in /*) ;; *) die "an absolute path is required: $zip_path" ;; e
 [ -x "$SIGN" ] || die "sign-mac.sh not executable: $SIGN"
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/ergani-karta-sign.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
+tmp_zip="$(dirname "$zip_path")/.signing.$$.$(basename "$zip_path")"   # ends in .zip: Apple's check takes no other name
+trap 'rm -rf "$work" "$tmp_zip"' EXIT
 
 python3 - "$zip_path" "$work" <<'PY'
 import os, stat, sys, zipfile
@@ -114,7 +115,6 @@ with zipfile.ZipFile(out_zip, 'w', zipfile.ZIP_DEFLATED) as zf:
 PY
 }
 
-tmp_zip="$(dirname "$zip_path")/.signing.$(basename "$zip_path").$$"
 pack_app "$tmp_zip"
 
 if [ "$sign_only" -eq 0 ]; then
