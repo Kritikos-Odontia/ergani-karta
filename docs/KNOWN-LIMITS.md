@@ -129,7 +129,7 @@ with it.
   the moment its outbox would start. A version that passed and then keeps stopping at start falls back to the previous
   one without the snapshot; if the newer one had changed the stores' schema, the older one refuses them, and the owner
   page says the program did not start. Releases that change the schema are therefore tested on a copy first.
-- **No paid code signing.** Windows and macOS warn on the first install (docs/INSTALL-DESKTOP.md shows the clicks). The
+- **No paid Windows certificate.** Windows warns on the first install (docs/INSTALL-DESKTOP.md shows the clicks). The
   updates are signed with the project's own key and verified by the program; that signature, not the operating system's,
   is what protects an installed copy.
 

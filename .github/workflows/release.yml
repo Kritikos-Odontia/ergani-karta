@@ -229,7 +229,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Only a published release reaches the key, and only through the `release` environment, whose rules live in the
-    # repository's settings: `v*` tags only, a required reviewer, and the key itself as an environment secret.
+    # repository's settings: `v*` tags only, and the key itself as an environment secret.
     environment: release
     # The only job that may write: it adds the files to the release.
     permissions:

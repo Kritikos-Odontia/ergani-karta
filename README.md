@@ -109,8 +109,8 @@ scrapes the portal; it keeps the ministry's CardScanner app as the fallback; it 
 served on a private network only.
 
 **Install**: one program per system — Windows, Mac, Linux — from the [Releases](../../releases/latest), set up in the
-browser ([docs/INSTALL-DESKTOP.md](docs/INSTALL-DESKTOP.md), Greek, with an English summary). It is not signed with a paid
-certificate (the first install needs one extra click), and it updates itself at night with releases signed by the
+browser ([docs/INSTALL-DESKTOP.md](docs/INSTALL-DESKTOP.md), Greek, with an English summary). The Mac app is
+signed and checked by Apple; on Windows the first install needs one extra click. It updates itself at night with releases signed by the
 project's key only. For technical setups: Docker Compose, [docs/INSTALL.md](docs/INSTALL.md); for AI assistants:
 [docs/AI-ASSISTANT-INSTALL.md](docs/AI-ASSISTANT-INSTALL.md).
 **Design**: [docs/RULES.md](docs/RULES.md), [docs/DECISIONS.md](docs/DECISIONS.md),
