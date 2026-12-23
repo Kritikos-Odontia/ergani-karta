@@ -26,6 +26,11 @@ cat > "$stub" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 printf '%s\n' "\$*" >> "$calls"
+if [ "\$1" = notarize ]; then
+  # as the real signer (atlas apple-sign): Apple takes an archive by its .zip name only
+  case "\$2" in *.zip) ;; *) echo 'ZIP archive must end in .zip; refused' >&2; exit 20 ;; esac
+  [ ! -e "$tmp/refuse" ] || exit 1
+fi
 if [ "\$1" = sign ]; then
   target="\${@: -1}"
   if [ -f "\$target" ]; then
@@ -72,6 +77,13 @@ with zipfile.ZipFile(sys.argv[1]) as zf:
     assert zf.read('Κάρτα Εργασίας.app/Contents/MacOS/karta').endswith(b'SIGNED')
     assert zf.read('Κάρτα Εργασίας.app/Contents/Resources/node') == b'UPSTREAM_NODE_BINARY'
 PY
+
+# Apple refuses: the input stays as it was, and nothing half-made is left beside it
+before="$(sha256sum "$zipf")"
+touch "$tmp/refuse"
+ODONTIA_SIGN_MAC="$stub" assert_fails "stops when Apple refuses" "$SCRIPT" "$zipf"
+[ "$(sha256sum "$zipf")" = "$before" ] && ok "a refused ZIP is left as it was" || bad "a refused ZIP was changed"
+[ -z "$(find "$tmp" -maxdepth 1 -name '.signing.*')" ] && ok "no temporary ZIP left behind" || bad "a temporary ZIP was left behind"
 
 echo "Summary: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

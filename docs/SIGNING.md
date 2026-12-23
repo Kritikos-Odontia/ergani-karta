@@ -39,6 +39,18 @@ There is no Apple Developer ID and no Windows code-signing certificate (a cost t
 Updates never bring those warnings back: they are downloaded by the program itself, not by a browser, and checked by
 the signature above.
 
+## A release, step by step
+
+GitHub never holds the Apple key, so the Mac app is signed between the build and the release:
+
+1. Raise `version` in `package.json` (and the lock file), merged to `main`.
+2. Run the `release` workflow by hand on `main` and download its artifact, `release`.
+3. For each of the two Mac ZIPs, on the maintainers' signing machine: `packaging/mac/sign-mac-release.sh /abs/path/…zip`
+   (signs, sends to Apple, waits for «Accepted», staples the answer onto the app).
+4. On a Mac: `packaging/mac/check-signed.sh` on each app.
+5. Make a **draft** release `vX.Y.Z` on that same commit with the two signed ZIPs attached, then publish it. The workflow
+   builds everything else, refuses a Mac ZIP that is not signed, checked and of the same build, and signs the list.
+
 ## Free signing for Windows — SignPath Foundation (not yet applied for)
 
 SignPath Foundation signs open-source Windows programs at no cost, once the project is public, released, and known.
