@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // THE MAC APP'S OWN PROGRAM — «Κάρτα Εργασίας.app/Contents/MacOS/karta». It runs the launcher's «open» on the Node.js
 // in the app's Resources: the launcher writes the LaunchAgent that keeps the program running, and opens the owner's
-// page. First it clears the «downloaded from the internet» mark from the app — the owner has just allowed it to open
-// (System Settings → Privacy & Security → Open Anyway), and the Node.js inside would otherwise be asked about again.
+// page. First it clears the «downloaded from the internet» mark from the app — the owner has just opened
+// it, and the Node.js inside would otherwise be asked about again.
 // Run from the Downloads folder (macOS then runs it from a hidden copy), it says to move it to Applications instead.
 #include <limits.h>
 #include <mach-o/dyld.h>

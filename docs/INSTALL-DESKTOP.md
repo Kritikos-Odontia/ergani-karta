@@ -33,10 +33,10 @@
 
 (Στο Mac: μενού  → «Πληροφορίες για αυτό το Mac» → «Τσιπ: Apple …» ή «Επεξεργαστής: Intel …».)
 
-ⓘ **Γιατί ο υπολογιστής θα «προειδοποιήσει»:** το πρόγραμμα δεν φέρει πληρωμένο πιστοποιητικό υπογραφής (Microsoft ή
-Apple). Γι' αυτό, **μόνο την πρώτη φορά**, Windows και Mac ζητούν ένα-δύο κλικ παραπάνω — φαίνονται παρακάτω. Οι
-ενημερώσεις αργότερα δεν ξαναζητούν τίποτα: είναι υπογεγραμμένες με το κλειδί του έργου, και το πρόγραμμα αρνείται
-οτιδήποτε άλλο.
+ⓘ **Γιατί τα Windows θα «προειδοποιήσουν»:** ο εγκαταστάτης δεν φέρει πληρωμένο πιστοποιητικό της Microsoft. Γι' αυτό,
+**μόνο την πρώτη φορά**, ζητούν ένα-δύο κλικ παραπάνω — φαίνονται παρακάτω. Η εφαρμογή για Mac είναι υπογεγραμμένη και
+ελεγμένη από την Apple. Οι ενημερώσεις αργότερα δεν ξαναζητούν τίποτα: είναι υπογεγραμμένες με το κλειδί του έργου,
+και το πρόγραμμα αρνείται οτιδήποτε άλλο.
 
 ## 2. Εγκατάσταση
 
@@ -63,16 +63,9 @@ Apple). Γι' αυτό, **μόνο την πρώτη φορά**, Windows και 
 
 1. Διπλό κλικ στο `….zip`: εμφανίζεται η **«Κάρτα Εργασίας»**. **Σύρετέ την στον φάκελο Εφαρμογές** (Applications) —
    όχι να την ανοίξετε από τις Λήψεις.
-2. Ανοίξτε την από τις Εφαρμογές. Το Mac λέει ότι δεν μπορεί να επαληθεύσει τον δημιουργό: πατήστε **«Τέλος»**.
-
-   <img src="images/mac-1-not-opened.svg" width="240" alt="Σχέδιο: το παράθυρο «Δεν ανοίχτηκε η Κάρτα Εργασίας» με το κουμπί Τέλος">
-3. **Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια** → κάτω-κάτω, στο «Η "Κάρτα Εργασίας" μπλοκαρίστηκε…» πατήστε
-   **«Άνοιγμα ούτως ή άλλως»**, δώστε τον κωδικό του Mac, και **«Άνοιγμα»**.
-
-   <img src="images/mac-2-open-anyway.svg" width="480" alt="Σχέδιο: Απόρρητο και ασφάλεια, η γραμμή «μπλοκαρίστηκε» με το κουμπί Άνοιγμα ούτως ή άλλως">
-
-   *(Σχέδια, όχι οι πραγματικές οθόνες· τα κουμπιά έχουν τα ονόματα που γράφουν.)*
-4. Ανοίγει ο browser στη ρύθμιση. Από εδώ και πέρα ξεκινά μόνο του σε κάθε σύνδεση στο Mac.
+2. Ανοίξτε την από τις Εφαρμογές. Αν το Mac ρωτήσει αν θέλετε να ανοίξετε μια εφαρμογή που κατέβηκε από το διαδίκτυο:
+   **«Άνοιγμα»**.
+3. Ανοίγει ο browser στη ρύθμιση. Από εδώ και πέρα ξεκινά μόνο του σε κάθε σύνδεση στο Mac.
 
 Αν το τείχος προστασίας του Mac είναι ενεργό και ρωτήσει για εισερχόμενες συνδέσεις του «node»: **Να επιτρέπεται**
 (αλλιώς τα κινητά δεν βρίσκουν τη σελίδα).
@@ -175,9 +168,8 @@ Apple). Γι' αυτό, **μόνο την πρώτη φορά**, Windows και 
 ## English, in short
 
 One program for the practice's reception computer (Windows, Mac, Linux), from the project's
-[Releases](../../../releases/latest). It is **not signed with a paid certificate**: on the first install only, Windows
-shows «More info → Run anyway», and macOS needs System Settings → Privacy & Security → «Open Anyway» (move the app to
-Applications first). The setup runs in the browser, in Greek. The program starts at sign-in, keeps its data in the user's
+[Releases](../../../releases/latest). The Mac app is signed and checked by Apple (move it to Applications before opening it). The Windows installer is **not signed with a paid certificate**: on the
+first install only, Windows shows «More info → Run anyway». The setup runs in the browser, in Greek. The program starts at sign-in, keeps its data in the user's
 own folder (never removed by uninstalling — it is the employer's five-year record), backs up daily to a USB stick or the
 Dropbox folder, and **updates itself at night with releases signed by the project's key only**, going back by itself if
 a new version does not start. The update check asks GitHub daily for the newest release; ΕΡΓΑΝΗ submissions and optional notifications are separate connections.

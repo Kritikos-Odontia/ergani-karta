@@ -12,7 +12,7 @@ Download only from the project's official release page. The version link on the 
 | Ubuntu / Debian | `karta-ergasias-<version>-linux-x64.deb` |
 | Other 64-bit Linux | `karta-ergasias-<version>-linux-x64.tar.gz` |
 
-Windows and Mac warn because there is no paid code-signing certificate. Follow the relevant installation chapter. The release carries `SHA256SUMS` and its signature for technical verification; automatic updates check them against the project's key. The first downloaded installer is not automatically verified for you.
+Windows warns because there is no paid Microsoft certificate. The Mac application is checked by Apple. Follow the relevant installation chapter. The release carries `SHA256SUMS` and its signature for technical verification; automatic updates check them against the project's key. The first downloaded installer is not automatically verified for you.
 
 ## Open source
 

@@ -26,12 +26,14 @@ login: the program then reads a read-only token from `KARTA_UPDATE_TOKEN` in its
 `api.github.com` only (never to the file host a download is redirected to; never logged). The public repository needs
 none, and an installed copy has none.
 
-## The installers: not signed with a paid certificate
+## The installers
 
-There is no Apple Developer ID and no Windows code-signing certificate (a cost the project does not carry for now). So:
+The Mac app is signed with the project's Apple certificate; there is no Windows code-signing certificate (a cost the
+project does not carry for now). So:
 
-- **macOS:** the app is signed *ad hoc* (Apple silicon needs at least that). The first open needs System Settings →
-  Privacy & Security → «Open Anyway». The Node.js runtime inside keeps its own signature (Node.js Foundation).
+- **macOS:** from 0.1.6 the app is signed with the project's Apple Developer ID (team `5HL6L6577U`) and checked by Apple,
+  with Apple's answer stapled onto it, so it opens without «Open Anyway». The Node.js runtime inside keeps its own
+  signature (Node.js Foundation).
 - **Windows:** the installer and the small starter are unsigned; SmartScreen asks «More info → Run anyway» once. The
   Node.js runtime (`node.exe`) carries the Node.js project's own signature.
 - **Linux:** the `.deb` is not in an archive with a signed index; install it from the project's Releases page.
@@ -48,8 +50,10 @@ GitHub never holds the Apple key, so the Mac app is signed between the build and
 3. For each of the two Mac ZIPs, on the maintainers' signing machine: `packaging/mac/sign-mac-release.sh /abs/path/…zip`
    (signs, sends to Apple, waits for «Accepted», staples the answer onto the app).
 4. On a Mac: `packaging/mac/check-signed.sh` on each app.
-5. Make a **draft** release `vX.Y.Z` on that same commit with the two signed ZIPs attached, then publish it. The workflow
-   builds everything else, refuses a Mac ZIP that is not signed, checked and of the same build, and signs the list.
+5. Make a **draft** release `vX.Y.Z` on that same commit, marked **pre-release**, with the two signed ZIPs attached, then
+   publish it. The workflow builds everything else, refuses a Mac ZIP that is not signed, checked and of the same build,
+   and signs the list. Until step 6 the release before it stays «Latest», for downloads and for updates.
+6. When the run is green and every file is on the release, take the pre-release mark off and make it «Latest».
 
 ## Free signing for Windows — SignPath Foundation (not yet applied for)
 
