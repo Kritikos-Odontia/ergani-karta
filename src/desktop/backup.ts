@@ -28,7 +28,7 @@ import { z } from 'zod';
 export const KEEP = 30;
 export const BACKUPS = 'Karta Ergasias backups';
 const digest = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
-const Recovery = z.object({ settings: z.string(), desktop: DesktopState, hashes: z.record(z.string().regex(/^[a-f0-9]{64}$/)) });
+const Recovery = z.object({ settings: z.string(), desktop: DesktopState, hashes: z.record(z.string(), z.string().regex(/^[a-f0-9]{64}$/)) });
 
 export function backupNow(paths: DesktopPaths, chosen: string, nowMs: number): string {
   if (!existsSync(chosen) || !statSync(chosen).isDirectory()) {
