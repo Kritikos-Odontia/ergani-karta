@@ -37,7 +37,8 @@ export const Manifest = z
     app: FileName,
     /** The Node.js version of the runtimes below. */
     node: Version,
-    runtimes: z.record(z.enum(SYSTEMS), FileName),
+    // partialRecord, not record: a manifest that names fewer systems is still read, as before zod 4.
+    runtimes: z.partialRecord(z.enum(SYSTEMS), FileName),
   })
   .strict();
 export type Manifest = z.infer<typeof Manifest>;
